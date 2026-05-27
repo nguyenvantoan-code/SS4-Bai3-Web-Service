@@ -1,51 +1,45 @@
-Phần 1 – Phân tích logic
+Phần 1 – Lý thuyết
+So sánh POST và PUT
+Tiêu chí	POST	PUT
+Mục đích	Tạo tài nguyên mới	Cập nhật hoặc thay thế tài nguyên
+Idempotent	❌ Không	✅ Có
+Gọi nhiều lần	Tạo nhiều dữ liệu mới	Kết quả vẫn như nhau
+Server sinh ID	Thường có	Thường client cung cấp ID
+Khi nào dùng	Create	Update/Replace
+Idempotent là gì?
 
-Client nhận về:
+Idempotent nghĩa là:
 
-[Movie@3a1b2c3d, Movie@4f2e1a0b]
+Gửi cùng một request nhiều lần → kết quả trên server vẫn giống nhau.
 
-thay vì JSON vì phương thức:
+Ví dụ PUT
+PUT /api/v1/orders/100
 
-return movies.toString();
+Gửi 10 lần:
 
-đang gọi toString() của List<Movie>.
+đơn hàng 100 vẫn chỉ có 1
+dữ liệu bị ghi đè giống nhau
 
-Nguyên nhân gốc rễ
-movies là một List<Movie>.
-Khi gọi toString(), Java sẽ gọi tiếp toString() của từng object Movie.
-Nhưng class Movie không override phương thức toString().
-Vì vậy Java dùng toString() mặc định của Object.
+=> PUT là idempotent.
 
-Dạng mặc định là:
+Ví dụ POST
+POST /api/v1/orders
 
-TênClass@địa_chỉ_bộ_nhớ
+Gửi 10 lần:
 
-nên mới xuất hiện:
+tạo 10 đơn hàng mới
+mỗi đơn có ID khác nhau
 
-Movie@3a1b2c3d
-Vì sao frontend không parse được?
+=> POST không idempotent.
 
-Frontend cần dữ liệu dạng JSON hợp lệ như:
+Đồng nghiệp nào đúng?
+Đồng nghiệp B đúng.
 
-[
-{
-"movieId": "M001",
-"title": "Inception",
-"genre": "Sci-Fi",
-"rating": 8.8
-}
-]
+Vì:
 
-Nhưng server lại trả về chuỗi text thông thường:
-
-[Movie@3a1b2c3d]
-
-=> Không đúng định dạng JSON nên client không parse được.
-
-Cách đúng trong Spring Boot
-
-Với @RestController, chỉ cần:
-
-return movies;
-
-Spring Boot sẽ tự dùng Jackson để convert object Java → JSON.
+Ta đang tạo mới Order
+orderId do server tự sinh
+Client không biết trước ID
+Đây là hành vi chuẩn của HTTP POST
+Endpoint đúng
+POST /api/v1/orders
